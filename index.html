@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Assessment TWK 50 - BIMBEL CERDAS NTB</title>
+    <style>
+        :root { --navy: #0a192f; --gold: #c5a059; --cream: #fdfcf9; --white: #ffffff; --slate: #64748b; }
+        * { box-sizing: border-box; -webkit-user-select: none; user-select: none; transition: all 0.2s ease; }
+        body { background-color: var(--cream); color: #1e293b; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; line-height: 1.6; }
+        
+        /* AUTH */
+        .auth-overlay { position: fixed; inset: 0; background: var(--navy); display: flex; align-items: center; justify-content: center; z-index: 9999; }
+        .auth-card { background: var(--white); padding: 40px; border-radius: 4px; text-align: center; width: 90%; max-width: 400px; border-top: 10px solid var(--gold); box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+        input { width: 100%; padding: 14px; margin-bottom: 12px; border: 1px solid #ddd; border-radius: 4px; outline: none; -webkit-user-select: text; user-select: text; }
+        .btn-gold { width: 100%; padding: 16px; background: var(--navy); color: var(--gold); border: 1px solid var(--gold); font-weight: bold; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; }
+        .btn-gold:hover { background: var(--gold); color: var(--navy); }
+
+        /* HEADER */
+        header { background: var(--navy); color: var(--white); padding: 15px 30px; border-bottom: 3px solid var(--gold); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        .timer { font-family: monospace; font-size: 24px; color: var(--gold); font-weight: bold; }
+
+        /* CONTENT */
+        .main-wrapper { max-width: 1200px; margin: 30px auto; display: flex; flex-wrap: wrap; gap: 20px; padding: 0 20px; }
+        .quiz-panel { flex: 2; min-width: 350px; background: var(--white); padding: 35px; border-radius: 4px; border: 1px solid #e2e8f0; }
+        .sidebar { flex: 1; min-width: 300px; }
+        
+        .q-tag { color: var(--gold); font-weight: 800; font-size: 12px; margin-bottom: 10px; display: block; text-transform: uppercase; }
+        .q-text { font-size: 19px; font-weight: 600; margin-bottom: 25px; text-align: justify; }
+
+        .opt { display: flex; align-items: center; padding: 16px; border: 1px solid #e2e8f0; margin-bottom: 10px; border-radius: 6px; cursor: pointer; }
+        .opt:hover { border-color: var(--gold); background: #fdfaf5; }
+        .opt.selected { background: var(--navy); color: var(--gold); border-color: var(--gold); }
+        .opt-label { width: 30px; font-weight: bold; }
+
+        /* NAVIGATION */
+        .nav-card { background: var(--white); padding: 25px; border: 1px solid #e2e8f0; }
+        .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 15px; }
+        .dot { height: 40px; border: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; cursor: pointer; border-radius: 4px; }
+        .dot.active { background: var(--gold); color: white; border: none; }
+        .dot.done { background: #f1f5f9; color: var(--navy); border: 1px solid var(--navy); }
+
+        /* RESULTS */
+        #result-screen { display: none; max-width: 900px; margin: 40px auto; padding: 40px; background: var(--white); border: 2px solid var(--gold); }
+        .score-circle { width: 150px; height: 150px; border: 8px solid var(--gold); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto 20px; background: var(--navy); color: var(--gold); font-weight: 900; }
+        .p-box { padding: 20px; border-bottom: 1px solid #eee; margin-top: 15px; border-left: 5px solid var(--navy); background: #fcfbf8; }
+
+        @media (max-width: 768px) { .main-wrapper { flex-direction: column; } .sidebar { order: -1; } }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+<div id="auth-view" class="auth-overlay">
+    <div class="auth-card">
+        <h1 style="margin:0; font-size:24px; color:var(--navy)">BIMBEL CERDAS NTB</h1>
+        <p style="color:var(--gold); font-size:10px; letter-spacing:4px; margin-bottom:30px; font-weight:bold;">TWK SIMULATION SYSTEM</p>
+        <input type="text" id="inName" placeholder="Nama Lengkap Calon Siswa">
+        <input type="password" id="inPass" placeholder="Password Akses">
+        <button class="btn-gold" onclick="startApp()">Masuk Simulasi</button>
+        <p id="msg" style="color:red; font-size:11px; margin-top:10px;"></p>
+    </div>
+</div>
+
+<div id="test-view" style="display:none;">
+    <header>
+        <div style="font-weight:900; letter-spacing:1px;">BIMBEL CERDAS NTB</div>
+        <div id="timer" class="timer">50:00</div>
+    </header>
+    <div class="main-wrapper">
+        <div class="quiz-panel">
+            <span id="q-idx-label" class="q-tag">SOAL 1 / 50</span>
+            <div id="q-text" class="q-text"></div>
+            <div id="opt-container"></div>
+        </div>
+        <div class="sidebar">
+            <div class="nav-card">
+                <p style="text-align:center; font-size:11px; font-weight:bold; margin-top:0;">NAVIGASI NOMOR</p>
+                <div id="nav-grid" class="grid"></div>
+                <button class="btn-gold" style="margin-top:25px; font-size:12px;" onclick="finishTest()">Kirim & Selesai</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="result-screen">
+    <div style="text-align:center;">
+        <h2 id="res-user-name" style="margin-bottom:5px; text-transform:uppercase;"></h2>
+        <div class="score-circle">
+            <span style="font-size:10px;">SKOR</span>
+            <span id="res-score" style="font-size:55px;">0</span>
+        </div>
+        <hr style="border:1px solid var(--gold); margin:30px 0;">
+    </div>
+    <div id="pembahasan-area"></div>
+</div>
+
+<script>
+    const RAW_DB = [
+        { q: "Seorang anggota Polri menolak suap saat razia meskipun yang melanggar adalah kerabat dekatnya. Tindakan ini merupakan pengamalan sila ke...", a: "Dua", o: ["Satu", "Tiga", "Empat", "Lima"], r: "Sila ke-2 (Kemanusiaan yang Adil dan Beradab) menekankan pada keadilan dan perlakuan yang beradab tanpa pandang bulu." },
+        { q: "Apa yang dimaksud dengan nasionalisme yang bersifat inklusif di Indonesia?", a: "Kesadaran kebangsaan yang menerima keberagaman suku dan agama sebagai satu kesatuan", o: ["Paham yang menganggap bangsa sendiri paling unggul", "Paham yang menolak kerja sama dengan bangsa asing", "Paham yang ingin menyeragamkan budaya daerah", "Paham yang mengutamakan kepentingan kelompok mayoritas"], r: "Nasionalisme inklusif adalah nasionalisme Pancasila yang menghargai pluralitas." },
+        { q: "UUD 1945 Pasal 27 ayat (3) mengatur tentang kewajiban warga negara dalam hal...", a: "Upaya pembelaan negara", o: ["Pendidikan dasar", "Membayar pajak", "Mematuhi hukum dan pemerintahan", "Menghormati hak asasi orang lain"], r: "Pasal 27 (3) menyatakan setiap warga negara berhak dan wajib ikut serta dalam upaya pembelaan negara." },
+        { q: "Pokok pikiran pertama dalam Pembukaan UUD 1945 adalah...", a: "Persatuan", o: ["Keadilan Sosial", "Kedaulatan Rakyat", "Ketuhanan", "Kemanusiaan"], r: "Pokok pikiran pertama adalah Negara melindungi segenap bangsa Indonesia (Persatuan)." },
+        { q: "Tindakan separatisme merupakan ancaman terhadap integritas nasional yang bertentangan dengan Pancasila sila ke...", a: "Tiga", o: ["Satu", "Dua", "Empat", "Lima"], r: "Sila ke-3 adalah Persatuan Indonesia yang menjamin keutuhan wilayah NKRI." },
+        { q: "Wewenang Mahkamah Konstitusi menurut UUD 1945 adalah...", a: "Menguji undang-undang terhadap UUD 1945", o: ["Menguji peraturan pemerintah terhadap undang-undang", "Mengadili sengketa warisan", "Mengangkat duta dan konsul", "Memberi grasi dan rehabilitasi"], r: "MK berwenang menguji UU terhadap konstitusi." },
+        { q: "Integritas bagi anggota Polri bermakna...", a: "Kesesuaian antara ucapan, tindakan, dan aturan hukum", o: ["Kepatuhan buta kepada perintah atasan", "Kemampuan fisik yang prima", "Kemahiran dalam menggunakan senjata", "Popularitas di media sosial"], r: "Integritas adalah konsistensi moral dan kejujuran dalam bertugas." },
+        { q: "Bhinneka Tunggal Ika pertama kali ditemukan dalam kitab...", a: "Sutasoma", o: ["Negarakertagama", "Arjunawiwaha", "Ramayana", "Mahabharata"], r: "Karangan Mpu Tantular pada masa Majapahit." },
+        { q: "Amandemen UUD 1945 yang pertama dilakukan pada tahun...", a: "1999", o: ["2000", "2001", "2002", "1998"], r: "Amandemen pertama disahkan 19 Oktober 1999." },
+        { q: "Pancasila sebagai meja statis berarti...", a: "Dasar yang tetap dan tidak berubah dalam mempersatukan bangsa", o: ["Ideologi yang kaku dan tertutup", "Aturan yang hanya berlaku di masa lalu", "Dokumen sejarah yang disimpan di museum", "Simbol negara yang tidak memiliki kekuatan hukum"], r: "Pancasila sebagai dasar negara yang menjadi fondasi tetap (statis) pemersatu." },
+        { q: "Penggunaan bahasa Indonesia yang baik dan benar merupakan cerminan dari...", a: "Kebanggaan nasional dan identitas bangsa", o: ["Kekakuan dalam berkomunikasi", "Ketidakmampuan berbahasa daerah", "Hanya syarat administrasi sekolah", "Simbol strata sosial yang tinggi"], r: "Bahasa adalah jati diri bangsa." },
+        { q: "Lembaga yang berwenang melantik Presiden dan Wakil Presiden adalah...", a: "MPR", o: ["DPR", "DPD", "MK", "MA"], r: "Pasal 3 ayat (2) UUD 1945." },
+        { q: "Sikap patriotisme di lingkungan masyarakat dapat ditunjukkan dengan...", a: "Membayar pajak tepat waktu dan menjaga kerukunan", o: ["Hanya mengikuti upacara hari besar", "Mencampuri urusan pribadi tetangga", "Menolak semua bantuan dari luar daerah", "Selalu mengenakan pakaian militer"], r: "Patriotisme adalah cinta tanah air dalam tindakan nyata sehari-hari." },
+        { q: "Apa makna Sila ke-4 dalam proses pengambilan keputusan di tingkat desa?", a: "Mengutamakan musyawarah untuk mencapai mufakat", o: ["Mengikuti suara orang yang paling kaya", "Menyerahkan semua keputusan kepada lurah saja", "Melakukan pemungutan suara (voting) tanpa diskusi", "Menunggu instruksi dari pemerintah pusat"], r: "Musyawarah mufakat adalah inti demokrasi Pancasila." },
+        { q: "Ketahanan nasional pada hakikatnya adalah...", a: "Kemampuan bangsa dalam menghadapi ancaman dan gangguan", o: ["Kekuatan militer yang paling besar di kawasan", "Jumlah penduduk yang sangat banyak", "Kekayaan sumber daya alam yang melimpah", "Kerja sama pertahanan dengan negara adidaya"], r: "Ketahanan adalah kondisi dinamis bangsa dalam menjaga eksistensi." },
+        { q: "Radikalisme yang mengarah pada terorisme dilarang karena...", a: "Bertentangan dengan nilai kemanusiaan dan persatuan", o: ["Hanya merusak fasilitas umum", "Membuat jalanan menjadi macet", "Menghabiskan anggaran negara", "Tidak sesuai dengan budaya barat"], r: "Bertentangan dengan Sila ke-2 dan Sila ke-3." },
+        { q: "Hak DPR untuk meminta keterangan kepada pemerintah mengenai kebijakan penting disebut...", a: "Hak Interpelasi", o: ["Hak Angket", "Hak Menyatakan Pendapat", "Hak Budget", "Hak Imunitas"], r: "Hak interpelasi adalah hak meminta keterangan." },
+        { q: "Salah satu upaya pencegahan korupsi di internal Polri adalah...", a: "Transparansi dalam proses rekruitmen dan kenaikan pangkat", o: ["Menghapus jabatan-jabatan strategis", "Menurunkan gaji semua anggota", "Membatasi interaksi dengan masyarakat", "Menghapuskan sistem laporan keuangan"], r: "Transparansi adalah kunci integritas." },
+        { q: "Wilayah laut Indonesia diukur sejauh 12 mil dari garis pangkal disebut...", a: "Laut Teritorial", o: ["Zona Ekonomi Eksklusif", "Landas Kontinen", "Laut Pedalaman", "Zona Tambahan"], r: "Laut teritorial adalah batas kedaulatan penuh." },
+        { q: "Nilai praksis Pancasila adalah...", a: "Realisasi nilai-nilai Pancasila dalam kehidupan sehari-hari", o: ["Nilai yang tertulis dalam buku teks", "Nilai yang hanya diketahui oleh pejabat", "Nilai yang akan datang", "Nilai dasar yang abstrak"], r: "Praksis berarti tindakan nyata." },
+        { q: "Pasal 31 UUD 1945 menjamin hak warga negara untuk mendapatkan...", a: "Pendidikan", o: ["Pekerjaan", "Keadilan", "Keamanan", "Kesehatan"], r: "Ayat (1): Tiap-tiap warga negara berhak mendapat pendidikan." },
+        { q: "Peristiwa Rengasdengklok dilatarbelakangi oleh...", a: "Perbedaan pendapat antara golongan muda dan tua mengenai waktu proklamasi", o: ["Keinginan Belanda untuk menjajah kembali", "Pertikaian antara Jepang dan Sekutu", "Pemberontakan petani terhadap tuan tanah", "Perebutan kekuasaan antar partai politik"], r: "Pemuda ingin proklamasi segera tanpa campur tangan Jepang." },
+        { q: "Badan yang bertugas menyelidiki usaha-usaha persiapan kemerdekaan Indonesia adalah...", a: "BPUPKI", o: ["PPKI", "KNIP", "BKR", "KNI"], r: "Dokuritsu Junbi Cosakai." },
+        { q: "Sidang pertama BPUPKI fokus pada pembahasan...", a: "Dasar Negara", o: ["Batasan Wilayah", "Bentuk Pemerintahan", "Lambang Negara", "Rancangan UUD"], r: "Membahas dasar negara Pancasila." },
+        { q: "Kekuasaan yudisial di Indonesia dijalankan oleh...", a: "MA dan MK", o: ["DPR dan MPR", "Presiden dan Menteri", "KPK dan Polisi", "Kejaksaan dan Pengacara"], r: "Lembaga pemegang kekuasaan kehakiman." },
+        { q: "Warna merah pada bendera Sang Merah Putih melambangkan...", a: "Keberanian", o: ["Kesucian", "Kemakmuran", "Kesetiaan", "Keadilan"], r: "Merah berarti berani, putih berarti suci." },
+        { q: "Lagu Kebangsaan Indonesia Raya pertama kali dikumandangkan pada...", a: "Sumpah Pemuda 1928", o: ["Proklamasi 1945", "Budi Utomo 1908", "Sidang BPUPKI", "Pelantikan Presiden"], r: "Oleh WR Supratman di Kongres Pemuda II." },
+        { q: "Paham yang mementingkan suku bangsa sendiri di atas kepentingan nasional adalah...", a: "Primordialisme", o: ["Sosialisme", "Komunisme", "Fasisme", "Globalisme"], r: "Ikatan lahiriah yang sempit." },
+        { q: "Salah satu fungsi bahasa Indonesia sebagai bahasa negara adalah...", a: "Bahasa resmi dalam pengantar dunia pendidikan", o: ["Bahasa perdagangan internasional", "Bahasa yang wajib digunakan di rumah tangga", "Bahasa untuk mematikan bahasa daerah", "Bahasa untuk menunjukkan kekayaan"], r: "Pasal 36 UUD 1945." },
+        { q: "Asas kewarganegaraan berdasarkan tempat kelahiran disebut...", a: "Ius Soli", o: ["Ius Sanguinis", "Bipatride", "Apatride", "Stelsel Aktif"], r: "Ius (Hukum) Soli (Tanah/Tempat)." },
+        { q: "Perjanjian Linggarjati adalah upaya diplomasi Indonesia melawan...", a: "Belanda", o: ["Jepang", "Inggris", "Portugis", "Spanyol"], r: "Diplomasi mempertahankan kemerdekaan." },
+        { q: "Sila ke-5 Pancasila dilambangkan dengan...", a: "Padi dan Kapas", o: ["Bintang", "Rantai", "Pohon Beringin", "Kepala Banteng"], r: "Melambangkan pangan dan sandang (kesejahteraan)." },
+        { q: "Yang dimaksud dengan 'Sistem Pertahanan Keamanan Rakyat Semesta' adalah...", a: "Melibatkan seluruh sumber daya nasional dan rakyat secara total", o: ["Hanya mengandalkan TNI dan Polri", "Membeli senjata canggih dari luar negeri", "Menyerahkan keamanan kepada pihak asing", "Melarang rakyat ikut campur dalam pertahanan"], r: "Sishankamrata (Pasal 30 UUD 1945)." },
+        { q: "Kedaulatan berada di tangan rakyat dan dilaksanakan menurut UUD merupakan bunyi Pasal...", a: "1 ayat 2", o: ["1 ayat 1", "1 ayat 3", "2 ayat 1", "3 ayat 1"], r: "Kedaulatan rakyat konstitusional." },
+        { q: "Indonesia adalah negara hukum (Rechtsstaat), hal ini tertuang dalam Pasal...", a: "1 ayat 3", o: ["1 ayat 1", "27 ayat 1", "28", "30"], r: "Landasan konstitusional negara hukum." },
+        { q: "Pancasila sebagai sumber dari segala sumber hukum berarti...", a: "Semua peraturan di bawahnya tidak boleh bertentangan dengan Pancasila", o: ["Pancasila dapat diubah oleh undang-undang", "Hanya Pancasila yang berlaku sebagai hukum", "Pancasila menggantikan posisi UUD 1945", "Peraturan daerah lebih tinggi dari Pancasila"], r: "Norma dasar tertinggi." },
+        { q: "Penghapusan diskriminasi merupakan wujud pengamalan pilar...", a: "Bhinneka Tunggal Ika", o: ["UUD 1945", "NKRI", "Pancasila", "Semua jawaban benar"], r: "Mencakup seluruh pilar kebangsaan." },
+        { q: "Hak untuk hidup dan tidak disiksa termasuk kategori...", a: "HAM yang tidak dapat dikurangi (Non-derogable)", o: ["Hak politik", "Hak ekonomi", "Hak kolektif", "Hak bersyarat"], r: "Pasal 28I ayat (1) UUD 1945." },
+        { q: "DPR memiliki fungsi legislasi, anggaran, dan...", a: "Pengawasan", o: ["Eksekusi", "Yudisial", "Diplomasi", "Moneter"], r: "Tiga fungsi utama DPR." },
+        { q: "Pemilihan umum di Indonesia diselenggarakan berdasarkan asas Luber Jurdil. 'Luber' singkatan dari...", a: "Langsung, Umum, Bebas, Rahasia", o: ["Lama, Umum, Bersama, Rapi", "Lancar, Unggul, Baik, Ramah", "Lugas, Utuh, Berani, Rukun", "Langsung, Utuh, Bersatu, Resmi"], r: "Asas Pemilu di Indonesia." },
+        { q: "Garis yang memisahkan fauna tipe Asiatis dan tipe Peralihan di Indonesia adalah...", a: "Garis Wallace", o: ["Garis Weber", "Garis Khatulistiwa", "Garis Bujur", "Garis Lintang"], r: "Batas persebaran fauna di Indonesia." },
+        { q: "Lembaga yang bertugas mengelola keuangan negara adalah...", a: "BPK", o: ["KPK", "MA", "MK", "KY"], r: "Badan Pemeriksa Keuangan (Bab VIII UUD 1945)." },
+        { q: "Globalisasi dapat mengancam jati diri bangsa jika...", a: "Kita meniru budaya asing tanpa seleksi filter Pancasila", o: ["Kita belajar teknologi dari luar negeri", "Kita melakukan ekspor produk lokal", "Kita menguasai bahasa asing", "Kita sekolah di luar negeri"], r: "Penurunan nilai lokal akibat akulturasi negatif." },
+        { q: "Pasal 33 ayat (1) UUD 1945 menyatakan perekonomian disusun sebagai usaha bersama berdasar atas asas...", a: "Kekeluargaan", o: ["Persaingan bebas", "Monopoli", "Keadilan", "Kemakmuran"], r: "Landasan ekonomi kerakyatan." },
+        { q: "Lambang negara Garuda Pancasila diatur dalam UUD 1945 Pasal...", a: "36A", o: ["35", "36", "36B", "36C"], r: "Simbol negara." },
+        { q: "Sikap ekstrimisme dilarang dalam kehidupan berbangsa karena...", a: "Memaksakan kehendak dan merusak toleransi", o: ["Terlalu rajin beribadah", "Terlalu cinta pada keluarga", "Hanya membeli barang bermerek", "Memiliki banyak tabungan"], r: "Bertentangan dengan semangat Bhinneka Tunggal Ika." },
+        { q: "Tokoh yang memimpin perumusan Piagam Jakarta adalah...", a: "Panitia Sembilan", o: ["PPKI", "KNIP", "BPUPKI", "Masyarakat Betawi"], r: "Kelompok kecil yang menyusun rumusan dasar." },
+        { q: "Kewenangan memberikan Amnesti dan Abolisi berada pada Presiden dengan memperhatikan pertimbangan...", a: "DPR", o: ["MA", "MK", "MPR", "Jaksa Agung"], r: "Pasal 14 ayat (2) UUD 1945." },
+        { q: "Bahasa Indonesia yang baku digunakan dalam...", a: "Penulisan karya ilmiah dan surat dinas", o: ["Percakapan santai di pasar", "Pesan singkat ke teman dekat", "Iklan produk di media sosial", "Lirik lagu pop kekinian"], r: "Konteks formal dan resmi." },
+        { q: "Semboyan 'Bhinneka Tunggal Ika' secara harfiah berarti...", a: "Berbeda-beda tetapi tetap satu", o: ["Satu nusa satu bangsa", "Persatuan adalah kekuatan", "Keberagaman yang indah", "Beda itu tidak apa-apa"], r: "Prinsip pemersatu kemajemukan Indonesia." }
+    ];
+
+    let questions = [];
+    let userSelections = {};
+    let curIdx = 0;
+    let timerInterval;
+
+    function startApp() {
+        const n = document.getElementById('inName').value;
+        const p = document.getElementById('inPass').value;
+        if(p !== "cerdastwk") return document.getElementById('msg').innerText = "Password Salah!";
+        if(!n) return alert("Isi Nama!");
+
+        // SHUFFLE SOAL & OPSI
+        questions = RAW_DB.sort(() => Math.random() - 0.5).map(item => {
+            return { ...item, shuffled: [item.a, ...item.o].sort(() => Math.random() - 0.5) };
+        });
+
+        document.getElementById('auth-view').style.display = 'none';
+        document.getElementById('test-view').style.display = 'block';
+        
+        renderNav();
+        renderQuestion();
+        startTimer(3000); // 50 Menit
+    }
+
+    function renderQuestion() {
+        const q = questions[curIdx];
+        document.getElementById('q-idx-label').innerText = `SOAL ${curIdx + 1} / 50`;
+        document.getElementById('q-text').innerText = q.q;
+        
+        let html = "";
+        const labels = ['A','B','C','D','E'];
+        q.shuffled.forEach((opt, i) => {
+            const isSel = userSelections[curIdx] === opt ? 'selected' : '';
+            html += `<div class="opt ${isSel}" onclick="selectOpt('${opt}')">
+                <span class="opt-label">${labels[i]}.</span> ${opt}
+            </div>`;
+        });
+        document.getElementById('opt-container').innerHTML = html;
+        updateNav();
+    }
+
+    function selectOpt(val) {
+        userSelections[curIdx] = val;
+        renderQuestion();
+        
+        // AUTO NEXT
+        setTimeout(() => {
+            if(curIdx < 49) {
+                curIdx++;
+                renderQuestion();
+            }
+        }, 500);
+    }
+
+    function renderNav() {
+        let h = "";
+        for(let i=0; i<50; i++) h += `<div id="dot-${i}" class="dot" onclick="jump(${i})">${i+1}</div>`;
+        document.getElementById('nav-grid').innerHTML = h;
+    }
+
+    function updateNav() {
+        for(let i=0; i<50; i++) {
+            const el = document.getElementById(`dot-${i}`);
+            el.className = "dot";
+            if(i === curIdx) el.classList.add('active');
+            else if(userSelections[i]) el.classList.add('done');
+        }
+    }
+
+    function jump(i) { curIdx = i; renderQuestion(); }
+
+    function startTimer(sec) {
+        timerInterval = setInterval(() => {
+            sec--;
+            let m = Math.floor(sec/60), s = sec%60;
+            document.getElementById('timer').innerText = `${m}:${s < 10 ? '0' : ''}${s}`;
+            if(sec <= 0) finishTest();
+        }, 1000);
+    }
+
+    function finishTest() {
+        if(!confirm("Kirim jawaban sekarang?")) return;
+        clearInterval(timerInterval);
+        document.getElementById('test-view').style.display = 'none';
+        document.getElementById('result-screen').style.display = 'block';
+        
+        let score = 0, phtml = "";
+        questions.forEach((q, i) => {
+            const ok = userSelections[i] === q.a;
+            if(ok) score += 2;
+            phtml += `<div class="p-box">
+                <strong>SOAL ${i+1}: ${q.q}</strong><br>
+                <span style="color:${ok?'#059669':'#dc2626'}">Jawaban Anda: ${userSelections[i] || 'KOSONG'}</span><br>
+                <span style="font-weight:bold; color:var(--gold);">Kunci: ${q.a}</span><br>
+                <small>Penjelasan: ${q.r}</small>
+            </div>`;
+        });
+
+        document.getElementById('res-score').innerText = score;
+        document.getElementById('res-user-name').innerText = document.getElementById('inName').value;
+        document.getElementById('pembahasan-area').innerHTML = phtml;
+        window.scrollTo(0,0);
+    }
+</script>
+</body>
+</html>
